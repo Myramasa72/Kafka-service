@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sync"
 
 	"github.com/IBM/sarama"
 
@@ -22,9 +21,7 @@ type consumerImpl struct {
 }
 
 type consumerHandler struct {
-	receivedMessages int
-	mu               sync.Mutex
-	logger           *log.Logger
+	logger *log.Logger
 }
 
 func NewConsumer(cfg *config.Config) (repository.Consumer, error) {
@@ -70,34 +67,25 @@ func (c *consumerImpl) Start(ctx context.Context) error {
 }
 
 func (c *consumerImpl) Close() error {
-	if err := c.consumer.Close(); err != nil {
-		c.logger.Errorf("Failed to close consumer: %v", err)
-		return err
-	}
-	c.logger.Info("Consumer closed")
-	return nil
+	return c.consumer.Close()
 }
 
 func (h *consumerHandler) Setup(sarama.ConsumerGroupSession) error {
-	h.logger.Info("Consumer setup completed")
 	return nil
 }
 
 func (h *consumerHandler) Cleanup(sarama.ConsumerGroupSession) error {
-	h.logger.Info("Consumer cleanup completed")
 	return nil
 }
 
 func (h *consumerHandler) ConsumeClaim(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
+	count := 0
 	for msg := range claim.Messages() {
-		h.mu.Lock()
-		h.receivedMessages++
-		count := h.receivedMessages
-		h.mu.Unlock()
+		count++
 
 		var data map[string]interface{}
 		if err := json.Unmarshal(msg.Value, &data); err != nil {
-			h.logger.Errorf("Failed to unmarshal message: %v", err)
+			h.logger.Warnf("Failed to unmarshal message: %v", err)
 			continue
 		}
 

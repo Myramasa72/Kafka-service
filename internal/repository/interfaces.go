@@ -2,12 +2,11 @@ package repository
 
 import (
 	"context"
-	"kafka-service/internal/domain"
 )
 
 // interface Producer
 type Producer interface {
-	SendMessage(ctx context.Context, key string, msg domain.Message) error
+	SendMessage(ctx context.Context, key string, value []byte) error
 	Close() error
 }
 

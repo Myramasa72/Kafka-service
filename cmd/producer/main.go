@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"os"
 
 	"kafka-service/internal/config"
 	"kafka-service/internal/kafka"
@@ -15,12 +16,14 @@ func main() {
 
 	cfg, err := config.Load()
 	if err != nil {
-		logger.Fatalf("Failed to load config: %v", err)
+		logger.Errorf("Failed to load config: %v", err)
+		os.Exit(1)
 	}
 
 	producer, err := kafka.NewProducer(cfg)
 	if err != nil {
-		logger.Fatalf("Failed to create producer: %v", err)
+		logger.Errorf("Failed to create producer: %v", err)
+		os.Exit(1)
 	}
 	defer producer.Close()
 

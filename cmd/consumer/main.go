@@ -18,12 +18,14 @@ func main() {
 
 	cfg, err := config.Load()
 	if err != nil {
-		logger.Fatalf("Failed to load config: %v", err)
+		logger.Errorf("Failed to load config: %v", err)
+		os.Exit(1)
 	}
 
 	consumer, err := kafka.NewConsumer(cfg)
 	if err != nil {
-		logger.Fatalf("Failed to create consumer: %v", err)
+		logger.Errorf("Failed to create consumer: %v", err)
+		os.Exit(1)
 	}
 	defer consumer.Close()
 

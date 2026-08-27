@@ -2,7 +2,6 @@ package config
 
 import (
 	"fmt"
-	"kafka-service/pkg/log"
 
 	"github.com/caarlos0/env/v10"
 	"github.com/joho/godotenv"
@@ -24,18 +23,13 @@ type Config struct {
 }
 
 func Load() (*Config, error) {
-	logger := log.NewStdOut(nil)
-	if err := godotenv.Load(); err != nil {
-		logger.Errorf("Failed to load .env file: %v", err)
-		return nil, fmt.Errorf("load .env: %w", err)
-	}
+	_ = godotenv.Load()
 
 	cfg := &Config{}
 	if err := env.Parse(cfg); err != nil {
-		logger.Errorf("Failed to parse config: %v", err)
+
 		return nil, fmt.Errorf("parse config: %w", err)
 	}
 
-	logger.Info("Configuration loaded successfully")
 	return cfg, nil
 }

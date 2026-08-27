@@ -2,13 +2,11 @@ package kafka
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/IBM/sarama"
 
 	"kafka-service/internal/config"
-	"kafka-service/internal/domain"
 	"kafka-service/internal/repository"
 	"kafka-service/pkg/log"
 )
@@ -43,17 +41,11 @@ func NewProducer(cfg *config.Config) (repository.Producer, error) {
 	}, nil
 }
 
-func (p *producerImpl) SendMessage(ctx context.Context, key string, msg domain.Message) error {
-	data, err := json.Marshal(msg)
-	if err != nil {
-		p.logger.Errorf("Failed to marshal message: %v", err)
-		return fmt.Errorf("failed to marshal message: %w", err)
-	}
-
+func (p *producerImpl) SendMessage(ctx context.Context, key string, value []byte) error {
 	kafkaMsg := &sarama.ProducerMessage{
 		Topic: p.topic,
 		Key:   sarama.StringEncoder(key),
-		Value: sarama.ByteEncoder(data),
+		Value: sarama.ByteEncoder(value),
 	}
 
 	partition, offset, err := p.producer.SendMessage(kafkaMsg)
@@ -67,10 +59,5 @@ func (p *producerImpl) SendMessage(ctx context.Context, key string, msg domain.M
 }
 
 func (p *producerImpl) Close() error {
-	if err := p.producer.Close(); err != nil {
-		p.logger.Errorf("Failed to close producer: %v", err)
-		return err
-	}
-	p.logger.Info("Producer closed")
-	return nil
+	return p.producer.Close()
 }
